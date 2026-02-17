@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>КОНУРА ДАНИ Mini App</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        body {
+            background: #1a1a2e;
+            color: white;
+            min-height: 100vh;
+            padding: 16px;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #16213e;
+            border-radius: 20px;
+            border: 2px solid #ffd700;
+        }
+        
+        .header h1 {
+            font-size: 42px;
+            margin-bottom: 10px;
+            color: #ffd700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+            letter-spacing: 2px;
+        }
+        
+        .header p {
+            font-size: 18px;
+            color: #ffd700;
+            opacity: 0.9;
+        }
+        
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .game-card {
+            background: #16213e;
+            border-radius: 20px;
+            padding: 30px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 2px solid transparent;
+        }
+        
+        .game-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(255, 215, 0, 0.3);
+            border-color: #ffd700;
+        }
+        
+        .game-emoji {
+            font-size: 70px;
+            margin-bottom: 15px;
+        }
+        
+        .game-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #ffd700;
+        }
+        
+        .game-description {
+            font-size: 14px;
+            opacity: 0.8;
+            color: white;
+        }
+        
+        .game-area {
+            background: #16213e;
+            border-radius: 20px;
+            padding: 30px 20px;
+            margin: 20px 0;
+            text-align: center;
+            border: 2px solid #ffd700;
+        }
+        
+        .game-title-large {
+            font-size: 32px;
+            margin-bottom: 30px;
+            color: #ffd700;
+            text-shadow: 0 0 5px rgba(255, 215, 0, 0.5);
+        }
+        
+        .dice-container {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        
+        .dice {
+            width: 120px;
+            height: 120px;
+            background: white;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            color: #333;
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.3);
+        }
+        
+        .rps-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        
+        .rps-button {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: #0f3460;
+            border: 2px solid #ffd700;
+            font-size: 45px;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
+            color: white;
+        }
+        
+        .rps-button:hover {
+            transform: scale(1.1);
+            background: #1a4b8c;
+            border-color: #ffd700;
+            box-shadow: 0 0 15px #ffd700;
+        }
+        
+        .guess-input {
+            width: 200px;
+            padding: 15px;
+            font-size: 24px;
+            text-align: center;
+            border: 2px solid #ffd700;
+            border-radius: 12px;
+            margin: 20px 0;
+            background: #1a1a2e;
+            color: white;
+        }
+        
+        .guess-input:focus {
+            outline: none;
+            box-shadow: 0 0 10px #ffd700;
+        }
+        
+        .result-message {
+            font-size: 20px;
+            margin: 20px 0;
+            padding: 20px;
+            border-radius: 12px;
+            background: rgba(255, 215, 0, 0.1);
+            border: 1px solid #ffd700;
+            line-height: 1.6;
+            color: white;
+        }
+        
+        .button {
+            background: #0f3460;
+            color: white;
+            border: 2px solid #ffd700;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.2s;
+        }
+        
+        .button:hover {
+            background: #1a4b8c;
+            box-shadow: 0 0 15px #ffd700;
+        }
+        
+        .back-button {
+            background: transparent;
+            border: 2px solid #ffd700;
+            color: #ffd700;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 20px;
+            width: 100%;
+            transition: all 0.2s;
+        }
+        
+        .back-button:hover {
+            background: #ffd700;
+            color: #1a1a2e;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #ffd700;
+            opacity: 0.7;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="app">
+        <!-- Главное меню -->
+        <div id="mainMenu">
+            <div class="header">
+                <h1>🏆 КОНУРА ДАНИ 🏆</h1>
+                <p>Игровой центр</p>
+            </div>
+            
+            <div class="games-grid">
+                <div class="game-card" onclick="showGame('guess')">
+                    <div class="game-emoji">🎯</div>
+                    <div class="game-title">Угадай число</div>
+                    <div class="game-description">От 1 до 100</div>
+                </div>
+                
+                <div class="game-card" onclick="showGame('rps')">
+                    <div class="game-emoji">✂️</div>
+                    <div class="game-title">Камень-ножницы-бумага</div>
+                    <div class="game-description">Классика</div>
+                </div>
+                
+                <div class="game-card" onclick="showGame('dice')">
+                    <div class="game-emoji">🎲</div>
+                    <div class="game-title">Кто больше</div>
+                    <div class="game-description">Брось кости</div>
+                </div>
+            </div>
+            
+            <button class="button" style="width: 100%;" onclick="closeApp()">❌ Закрыть</button>
+            <div class="footer">КОНУРА ДАНИ © 2024</div>
+        </div>
+        
+        <!-- Игра Угадай число -->
+        <div id="guessGame" class="hidden">
+            <div class="game-area">
+                <div class="game-title-large">🎯 Угадай число</div>
+                <div class="result-message" id="guessMessage">Я загадал число от 1 до 100</div>
+                <input type="number" id="guessInput" class="guess-input" min="1" max="100" placeholder="Число">
+                <button class="button" onclick="makeGuess()">Проверить</button>
+                <button class="back-button" onclick="showMainMenu()">← Назад</button>
+            </div>
+        </div>
+        
+        <!-- Игра Камень-ножницы-бумага -->
+        <div id="rpsGame" class="hidden">
+            <div class="game-area">
+                <div class="game-title-large">✂️ Камень-ножницы-бумага</div>
+                <div class="rps-buttons">
+                    <button class="rps-button" onclick="playRPS('rock')">🪨</button>
+                    <button class="rps-button" onclick="playRPS('scissors')">✂️</button>
+                    <button class="rps-button" onclick="playRPS('paper')">📄</button>
+                </div>
+                <div class="result-message" id="rpsMessage">Сделай выбор!</div>
+                <button class="back-button" onclick="showMainMenu()">← Назад</button>
+            </div>
+        </div>
+        
+        <!-- Игра Кто больше кинет кости -->
+        <div id="diceGame" class="hidden">
+            <div class="game-area">
+                <div class="game-title-large">🎲 Кто больше</div>
+                <div class="dice-container">
+                    <div>
+                        <div class="dice" id="userDice">?</div>
+                        <div style="margin-top: 10px; color: #ffd700;">Ты</div>
+                    </div>
+                    <div>
+                        <div class="dice" id="botDice">?</div>
+                        <div style="margin-top: 10px; color: #ffd700;">Бот</div>
+                    </div>
+                </div>
+                <div>
+                    <button class="button" onclick="playDice('easy')">🎲 Легко</button>
+                    <button class="button" onclick="playDice('hard')">🎲 Сложно</button>
+                </div>
+                <div class="result-message" id="diceMessage">Выбери сложность!</div>
+                <button class="back-button" onclick="showMainMenu()">← Назад</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let tg = window.Telegram.WebApp;
+        let guessNumber = null;
+        let guessAttempts = 0;
+        
+        // Инициализация
+        tg.expand();
+        tg.ready();
+        
+        // Функции навигации
+        function showMainMenu() {
+            document.getElementById('mainMenu').classList.remove('hidden');
+            document.getElementById('guessGame').classList.add('hidden');
+            document.getElementById('rpsGame').classList.add('hidden');
+            document.getElementById('diceGame').classList.add('hidden');
+        }
+        
+        function showGame(game) {
+            document.getElementById('mainMenu').classList.add('hidden');
+            
+            if (game === 'guess') {
+                document.getElementById('guessGame').classList.remove('hidden');
+                startGuessGame();
+            } else if (game === 'rps') {
+                document.getElementById('rpsGame').classList.remove('hidden');
+                document.getElementById('rpsMessage').innerHTML = 'Сделай выбор!';
+            } else if (game === 'dice') {
+                document.getElementById('diceGame').classList.remove('hidden');
+                document.getElementById('userDice').textContent = '?';
+                document.getElementById('botDice').textContent = '?';
+                document.getElementById('diceMessage').innerHTML = 'Выбери сложность!';
+            }
+        }
+        
+        function closeApp() {
+            tg.close();
+        }
+        
+        // Игра "Угадай число"
+        function startGuessGame() {
+            guessNumber = Math.floor(Math.random() * 100) + 1;
+            guessAttempts = 0;
+            document.getElementById('guessMessage').innerHTML = 'Я загадал число от 1 до 100';
+            document.getElementById('guessInput').value = '';
+        }
+        
+        function makeGuess() {
+            const guess = parseInt(document.getElementById('guessInput').value);
+            if (isNaN(guess) || guess < 1 || guess > 100) {
+                tg.showAlert('Введите число от 1 до 100!');
+                return;
+            }
+            
+            guessAttempts++;
+            
+            if (guess === guessNumber) {
+                document.getElementById('guessMessage').innerHTML = 
+                    `🎉 Победа! Число ${guessNumber} за ${guessAttempts} попыток!`;
+                saveGameResult('guess', true);
+            } else if (guess < guessNumber) {
+                document.getElementById('guessMessage').innerHTML = 
+                    `📈 Больше чем ${guess} (попытка ${guessAttempts})`;
+            } else {
+                document.getElementById('guessMessage').innerHTML = 
+                    `📉 Меньше чем ${guess} (попытка ${guessAttempts})`;
+            }
+        }
+        
+        // Игра "Камень-ножницы-бумага"
+        function playRPS(userChoice) {
+            const choices = ['rock', 'scissors', 'paper'];
+            const botChoice = choices[Math.floor(Math.random() * 3)];
+            
+            const emojis = {
+                'rock': '🪨', 'scissors': '✂️', 'paper': '📄'
+            };
+            
+            let result, won;
+            
+            if (userChoice === botChoice) {
+                result = '🤝 Ничья!';
+                won = false;
+            } else if (
+                (userChoice === 'rock' && botChoice === 'scissors') ||
+                (userChoice === 'scissors' && botChoice === 'paper') ||
+                (userChoice === 'paper' && botChoice === 'rock')
+            ) {
+                result = '🎉 Ты выиграл!';
+                won = true;
+            } else {
+                result = '😢 Бот выиграл!';
+                won = false;
+            }
+            
+            document.getElementById('rpsMessage').innerHTML = `
+                Ты: ${emojis[userChoice]}<br>
+                Бот: ${emojis[botChoice]}<br><br>
+                <strong style="color: #ffd700;">${result}</strong>
+            `;
+            
+            saveGameResult('rps', won);
+        }
+        
+        // Игра "Кто больше кинет кости"
+        function playDice(difficulty) {
+            let maxValue = difficulty === 'hard' ? 20 : 6;
+            
+            const userDice1 = Math.floor(Math.random() * maxValue) + 1;
+            const userDice2 = Math.floor(Math.random() * maxValue) + 1;
+            const botDice1 = Math.floor(Math.random() * maxValue) + 1;
+            const botDice2 = Math.floor(Math.random() * maxValue) + 1;
+            
+            const userSum = userDice1 + userDice2;
+            const botSum = botDice1 + botDice2;
+            
+            document.getElementById('userDice').textContent = userSum;
+            document.getElementById('botDice').textContent = botSum;
+            
+            let result, won;
+            
+            if (userSum > botSum) {
+                result = '🎉 Ты победил!';
+                won = true;
+            } else if (userSum < botSum) {
+                result = '😢 Бот победил!';
+                won = false;
+            } else {
+                result = '🤝 Ничья!';
+                won = false;
+            }
+            
+            document.getElementById('diceMessage').innerHTML = `
+                Твоя сумма: ${userSum}<br>
+                Сумма бота: ${botSum}<br><br>
+                <strong style="color: #ffd700;">${result}</strong>
+            `;
+            
+            if (userSum !== botSum) {
+                saveGameResult('dice', won);
+            }
+        }
+        
+        // Сохранение результата
+        function saveGameResult(gameType, won) {
+            tg.sendData(JSON.stringify({
+                action: 'save_game',
+                game_type: gameType,
+                won: won
+            }));
+            
+            tg.HapticFeedback.notificationOccurred('success');
+        }
+        
+        // Главная кнопка
+        tg.MainButton.setText('ЗАКРЫТЬ');
+        tg.MainButton.onClick(() => closeApp());
+        tg.MainButton.show();
+    </script>
+</body>
+</html>
